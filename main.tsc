@@ -1,0 +1,90 @@
+// Main project script
+
+const TeslaCoil = {
+    async reel(url, options = {}) {
+        if (!url || typeof url !== 'string') {
+            console.error('TeslaCoil.reel: invalid URL', url);
+            return;
+        }
+
+        const request = {
+            method: options.method || 'GET',
+            headers: options.headers || {},
+            body: options.body,
+        };
+
+        console.log(`TeslaCoil.reel -> ${request.method} ${url}`, request);
+
+        try {
+            const res = await fetch(url, request);
+            const contentType = res.headers.get('content-type') || '';
+            let data;
+
+            if (contentType.includes('application/json')) {
+                data = await res.json();
+            } else {
+                data = await res.text();
+            }
+
+            if (!res.ok) {
+                console.error(`TeslaCoil.reel error ${res.status} ${res.statusText}`, data);
+                return { ok: false, status: res.status, statusText: res.statusText, data };
+            }
+
+            console.log(`TeslaCoil.reel success ${res.status}`, data);
+            return { ok: true, status: res.status, data };
+        } catch (err) {
+            console.error('TeslaCoil.reel fetch failed', err);
+            return { ok: false, error: err };
+        }
+    },
+};
+
+if (typeof Registry === 'undefined') {
+    globalThis.Registry = {
+        _entries: {},
+        register(name, obj) {
+            this._entries[name] = obj;
+            console.log(`Registry: registered ${name}`);
+        },
+        get(name) {
+            return this._entries[name];
+        },
+    };
+}
+
+console.log('Welcome to TeslaCoil project: DotDevTsc');
+
+TeslaCoil.reel('https://www.example.com/');
+
+TeslaCoil.reel('https://www.example.com/', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ key: 'value' })
+});
+
+TeslaCoil.reel('https://www.example.com/', {
+    method: 'GET',
+    headers: {
+        'Accept': 'application/json'
+    }
+});
+
+TeslaCoil.reel('https://www.example.com/', {
+    method: 'PUT',
+    headers: {
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ key: 'updatedValue' })
+});
+
+TeslaCoil.reel('https://www.example.com/', {
+    method: 'DELETE',
+    headers: {
+        'Authorization': 'Bearer token'
+    }
+});
+
+Registry.register('TeslaCoil', TeslaCoil);
